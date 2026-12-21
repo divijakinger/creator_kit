@@ -23,6 +23,7 @@ import {
   DOCUMENT_TAG_LABELS,
   formatDeliverablesSummary,
   PAYMENT_MODE_LABELS,
+  PAYMENT_TERMS_PRESETS,
   PLATFORM_LABELS,
   STATUS_CONFIG,
 } from "@/lib/constants";
@@ -215,8 +216,8 @@ export default function CollabDetailPage() {
             </div>
           </div>
 
-          <div className="border-t border-line pt-4">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="border-t border-line pt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                 Payment Timeline
               </p>
@@ -230,8 +231,29 @@ export default function CollabDetailPage() {
                 }
                 className="text-[11px] font-semibold text-brand-600 hover:underline dark:text-brand-400"
               >
-                Clock: {collab.clock_start === "go_live_date" ? "Go-Live Date" : "Invoice Date"} (switch)
+                Clock: {collab.clock_start === "go_live_date" ? "After Go-Live Date" : "From Invoice Date"} (switch)
               </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-medium text-ink-muted">Agreed terms:</span>
+              {PAYMENT_TERMS_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  onClick={() => updateCollab(collab.id, { payment_terms_days: preset })}
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold tabular transition ${
+                    (collab.payment_terms_days ?? 30) === preset
+                      ? "border-brand-600 bg-brand-600 text-white"
+                      : "border-line bg-surface-muted/60 text-ink-secondary hover:bg-surface-muted"
+                  }`}
+                >
+                  {preset}d
+                </button>
+              ))}
+              {!PAYMENT_TERMS_PRESETS.includes(collab.payment_terms_days ?? 30) && (
+                <span className="rounded-lg bg-brand-100 px-2 py-1 text-[11px] font-semibold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 tabular">
+                  {collab.payment_terms_days}d
+                </span>
+              )}
             </div>
             <PaymentCountdownBar timeline={timeline} />
           </div>

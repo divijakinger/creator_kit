@@ -115,6 +115,7 @@ export interface Collab {
   content_due_date: string | null;
   go_live_date: string | null;
   clock_start: ClockStartMode;
+  payment_terms_days: number;
   usage_rights: string;
   revisions_notes: string;
   notes: string;

@@ -17,13 +17,20 @@ export function computePaymentTimeline(
   referenceDate: Date = new Date()
 ): PaymentTimeline {
   if (!invoice) {
+    const termsDays = Math.max(0, Number(collab?.payment_terms_days ?? 30));
+    const hasGoLiveClock = collab?.clock_start === "go_live_date" && Boolean(collab?.go_live_date);
+    const projectedDue = hasGoLiveClock ? computeDueDate(collab!.go_live_date!, termsDays) : null;
     return {
       state: "not_invoiced",
       label: "Not invoiced",
-      countdownText: "No invoice yet",
-      clockStartDate: null,
-      dueDate: null,
-      termsDays: 0,
+      countdownText: hasGoLiveClock
+        ? `Net ${termsDays}d after go-live`
+        : collab
+        ? `Net ${termsDays}d from invoice`
+        : "No invoice yet",
+      clockStartDate: hasGoLiveClock ? collab!.go_live_date! : null,
+      dueDate: projectedDue,
+      termsDays,
       elapsedDays: 0,
       daysRemaining: 0,
       progressPercent: 0,

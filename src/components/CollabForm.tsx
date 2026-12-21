@@ -7,9 +7,11 @@ import { useApp } from "./AppProvider";
 import {
   ALL_STATUSES,
   DELIVERABLE_LABELS,
+  PAYMENT_TERMS_PRESETS,
   STATUS_CONFIG,
 } from "@/lib/constants";
-import { generateId, todayISO } from "@/lib/format";
+import { formatDateShort, generateId, todayISO } from "@/lib/format";
+import { computeDueDate } from "@/lib/payment-logic";
 import {
   ClockStartMode,
   Collab,
@@ -53,6 +55,9 @@ export function CollabForm({ existing }: { existing?: Collab }) {
   const [goLiveDate, setGoLiveDate] = useState(existing?.go_live_date || "");
   const [clockStart, setClockStart] = useState<ClockStartMode>(
     existing?.clock_start || data.profile.default_clock_start || "invoice_date"
+  );
+  const [paymentTermsDays, setPaymentTermsDays] = useState<number>(
+    existing?.payment_terms_days ?? data.profile.default_payment_terms ?? 30
   );
   const [usageRights, setUsageRights] = useState(existing?.usage_rights || "");
   const [revisionsNotes, setRevisionsNotes] = useState(existing?.revisions_notes || "");
@@ -102,6 +107,7 @@ export function CollabForm({ existing }: { existing?: Collab }) {
         content_due_date: contentDueDate || null,
         go_live_date: goLiveDate || null,
         clock_start: clockStart,
+        payment_terms_days: Math.max(0, Number(paymentTermsDays) || 0),
         usage_rights: usageRights.trim(),
         revisions_notes: revisionsNotes.trim(),
         notes: notes.trim(),
@@ -422,12 +428,20 @@ export function CollabForm({ existing }: { existing?: Collab }) {
           </div>
         </div>
 
-        <div>
-          <label className="label-base">Payment Clock Starts From</label>
+        <div className="space-y-3 rounded-2xl border border-line bg-surface-muted/40 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="label-base !mb-0">Payment Timeline</label>
+            {clockStart === "go_live_date" && goLiveDate && (
+              <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300 tabular">
+                Expected: {formatDateShort(computeDueDate(goLiveDate, paymentTermsDays))}
+              </span>
+            )}
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             {[
-              { id: "invoice_date", label: "Invoice Date (default)" },
-              { id: "go_live_date", label: "Go-Live Date" },
+              { id: "go_live_date", label: "After Go-Live Date" },
+              { id: "invoice_date", label: "From Invoice Date" },
             ].map((opt) => (
               <button
                 key={opt.id}
@@ -442,6 +456,46 @@ export function CollabForm({ existing }: { existing?: Collab }) {
                 {opt.label}
               </button>
             ))}
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-[11px] font-medium text-ink-secondary">
+              How many days {clockStart === "go_live_date" ? "after go-live" : "after invoice date"} should you get paid?
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {PAYMENT_TERMS_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setPaymentTermsDays(preset)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold min-h-[40px] tabular transition ${
+                    paymentTermsDays === preset
+                      ? "border-brand-600 bg-brand-600 text-white"
+                      : "border-line bg-surface-raised text-ink-secondary hover:bg-surface-muted"
+                  }`}
+                >
+                  {preset}d
+                </button>
+              ))}
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max="365"
+                  value={paymentTermsDays}
+                  onChange={(e) => setPaymentTermsDays(Math.max(0, Number(e.target.value) || 0))}
+                  className="input-base w-20 !min-h-[40px] tabular text-center font-semibold"
+                  aria-label="Custom payment days"
+                />
+                <span className="text-xs font-medium text-ink-muted">days</span>
+              </div>
+            </div>
+            {clockStart === "go_live_date" && !goLiveDate && (
+              <p className="mt-2 text-[11px] text-ink-muted">
+                Set a Go-Live Date above to see your expected payment date automatically.
+              </p>
+            )}
           </div>
         </div>
       </div>

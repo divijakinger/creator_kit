@@ -299,10 +299,14 @@ function CollabsInner() {
                         Live {formatDateCompact(collab.go_live_date)}
                       </span>
                     )}
+                    <span className="text-[11px] font-medium text-ink-muted tabular">
+                      Net {collab.payment_terms_days ?? 30}d
+                      {collab.clock_start === "go_live_date" ? " post-live" : ""}
+                    </span>
                   </div>
                 </div>
 
-                {timeline.state !== "not_invoiced" && (
+                {(timeline.state !== "not_invoiced" || timeline.dueDate) && (
                   <div className="border-t border-line pt-3">
                     <PaymentCountdownBar timeline={timeline} compact />
                   </div>

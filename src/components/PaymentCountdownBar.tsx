@@ -13,9 +13,16 @@ export function PaymentCountdownBar({
 }) {
   if (timeline.state === "not_invoiced") {
     return (
-      <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-        Not invoiced
-      </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          Not invoiced · {timeline.countdownText}
+        </span>
+        {timeline.dueDate && (
+          <span className="text-[11px] font-medium text-ink-muted tabular">
+            Expected {formatDateShort(timeline.dueDate)}
+          </span>
+        )}
+      </div>
     );
   }
 

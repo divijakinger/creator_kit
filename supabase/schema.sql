@@ -78,6 +78,7 @@ create table if not exists public.collabs (
   content_due_date date,
   go_live_date date,
   clock_start text not null default 'invoice_date' check (clock_start in ('invoice_date', 'go_live_date')),
+  payment_terms_days integer not null default 30 check (payment_terms_days >= 0),
   usage_rights text not null default '',
   revisions_notes text not null default '',
   notes text not null default '',

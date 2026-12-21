@@ -67,9 +67,12 @@ function NewInvoiceInner() {
   const [brandId, setBrandId] = useState(initialBrandId);
   const [invoiceNumber, setInvoiceNumber] = useState(previewNextInvoiceNumber());
   const [invoiceDate, setInvoiceDate] = useState(todayISO());
-  const [termsDays, setTermsDays] = useState(
-    sourceDup?.payment_terms_days || data.profile.default_payment_terms || 30
-  );
+  const initialTerms =
+    sourceDup?.payment_terms_days ??
+    sourceCollab?.payment_terms_days ??
+    data.profile.default_payment_terms ??
+    30;
+  const [termsDays, setTermsDays] = useState(initialTerms);
   const [lineItems, setLineItems] = useState<InvoiceLineItem[]>(buildInitialItems);
   const [gstEnabled, setGstEnabled] = useState(
     sourceDup ? sourceDup.gst_enabled : Boolean(data.profile.default_gst_enabled)
@@ -83,7 +86,9 @@ function NewInvoiceInner() {
   );
   const [termsText, setTermsText] = useState(
     sourceDup?.terms_text ||
-      `Payment due within ${data.profile.default_payment_terms || 30} days of invoice date.`
+      `Payment due within ${initialTerms} days of ${
+        sourceCollab?.clock_start === "go_live_date" ? "go-live date" : "invoice date"
+      }.`
   );
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -105,6 +110,13 @@ function NewInvoiceInner() {
     const c = data.collabs.find((x) => x.id === nextCollabId);
     if (!c) return;
     setBrandId(c.brand_id);
+    const nextTerms = c.payment_terms_days ?? data.profile.default_payment_terms ?? 30;
+    setTermsDays(nextTerms);
+    setTermsText(
+      `Payment due within ${nextTerms} days of ${
+        c.clock_start === "go_live_date" ? "go-live date" : "invoice date"
+      }.`
+    );
     const summary = c.deliverables
       .map((d) => {
         const meta = DELIVERABLE_LABELS[d.type];
